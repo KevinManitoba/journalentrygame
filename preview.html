@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Maple Syrup Journal Entry Game 🇨🇦</title>
+  <style>
+    :root{
+      --red:#d50000;
+      --darkred:#9b0000;
+      --white:#ffffff;
+      --gray:#f3f3f3;
+      --black:#111;
+      --good:#1faa59;
+      --bad:#ff3b3b;
+      --shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, var(--red), #ffffff, var(--red));
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:14px;
+      overflow-x:hidden;
+    }
+
+    /* Background floating maple leaves */
+    .leaf{
+      position:fixed;
+      top:-60px;
+      font-size:28px;
+      opacity:0.7;
+      animation: fall linear infinite;
+      z-index:0;
+      pointer-events:none;
+      filter: drop-shadow(0px 4px 4px rgba(0,0,0,0.2));
+    }
+
+    @keyframes fall{
+      0%{ transform: translateY(-80px) rotate(0deg); }
+      100%{ transform: translateY(110vh) rotate(360deg); }
+    }
+
+    .container{
+      width:100%;
+      max-width:520px;
+      background: rgba(255,255,255,0.95);
+      border-radius:18px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      border: 4px solid var(--red);
+      position:relative;
+      z-index:2;
+    }
+
+    .header{
+      background: linear-gradient(90deg, var(--darkred), var(--red), var(--darkred));
+      color:white;
+      padding:16px;
+      text-align:center;
+      position:relative;
+    }
+
+    .header h1{
+      margin:0;
+      font-size:20px;
+      letter-spacing:1px;
+      text-transform:uppercase;
+    }
+
+    .header .sub{
+      margin-top:6px;
+      font-size:13px;
+      opacity:0.95;
+    }
+
+    .banner{
+      background: repeating-linear-gradient(
+        45deg,
+        #ffffff,
+        #ffffff 10px,
+        #ffe5e5 10px,
+        #ffe5e5 20px
+      );
+      padding:10px;
+      text-align:center;
+      font-weight:bold;
+      border-bottom: 3px solid var(--red);
+      color: var(--darkred);
+      font-size:14px;
+    }
+
+    .progress-wrap{
+      padding:12px 14px;
+      background: #fff;
+      border-bottom: 2px solid #eee;
+    }
+
+    .progress-text{
+      display:flex;
+      justify-content:space-between;
+      font-size:13px;
+      font-weight:bold;
+      color:#333;
+      margin-bottom:8px;
+    }
+
+    .progress-bar{
+      width:100%;
+      height:12px;
+      background:#eee;
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid #ddd;
+    }
+
+    .progress-fill{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--red), #ff8a8a);
+      transition: width 0.4s ease;
+    }
+
+    .game{
+      padding:16px;
+    }
+
+    .question-card{
+      background: var(--gray);
+      border-radius:14px;
+      padding:14px;
+      border:2px solid #ddd;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .question-card::after{
+      content:"🍁";
+      position:absolute;
+      top:-10px;
+      right:12px;
+      font-size:54px;
+      opacity:0.12;
+      transform: rotate(20deg);
+    }
+
+    .question-title{
+      font-weight:900;
+      font-size:16px;
+      color:#111;
+      margin-bottom:8px;
+    }
+
+    .question-text{
+      font-size:14px;
+      color:#222;
+      line-height:1.35;
+      margin-bottom:14px;
+    }
+
+    .entry-form{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+
+    .row-amount{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+
+    label{
+      font-size:12px;
+      font-weight:bold;
+      color:#333;
+      margin-bottom:5px;
+      display:block;
+    }
+
+    select{
+      width:100%;
+      padding:12px;
+      border-radius:12px;
+      border:2px solid #ccc;
+      font-size:14px;
+      outline:none;
+      background:white;
+      transition: 0.2s;
+    }
+
+    select:focus{
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(213,0,0,0.15);
+    }
+
+    .btn-row{
+      display:flex;
+      gap:10px;
+      margin-top:12px;
+    }
+
+    button{
+      flex:1;
+      padding:12px;
+      border:none;
+      border-radius:14px;
+      font-weight:bold;
+      font-size:14px;
+      cursor:pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    button:active{
+      transform: scale(0.98);
+    }
+
+    .btn-check{
+      background: linear-gradient(90deg, var(--red), #ff5b5b);
+      color:white;
+      box-shadow: 0 8px 18px rgba(213,0,0,0.25);
+    }
+
+    .btn-skip{
+      background:#fff;
+      border:2px solid var(--red);
+      color: var(--darkred);
+    }
+
+    .feedback{
+      margin-top:14px;
+      padding:12px;
+      border-radius:14px;
+      font-weight:bold;
+      text-align:center;
+      display:none;
+      font-size:14px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .feedback.good{
+      background: rgba(31,170,89,0.15);
+      border:2px solid var(--good);
+      color: #0c6d2e;
+      display:block;
+    }
+
+    .feedback.bad{
+      background: rgba(255,59,59,0.12);
+      border:2px solid var(--bad);
+      color: #b80000;
+      display:block;
+    }
+
+    .funny{
+      margin-top:8px;
+      font-size:13px;
+      font-weight:normal;
+      opacity:0.9;
+    }
+
+    /* Sparkle animation */
+    .sparkle{
+      position:absolute;
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      background: gold;
+      animation: sparkle 0.8s ease-out forwards;
+      opacity:0.9;
+      pointer-events:none;
+    }
+
+    @keyframes sparkle{
+      0%{ transform: scale(0.6) translateY(0); opacity:1;}
+      100%{ transform: scale(1.8) translateY(-40px); opacity:0;}
+    }
+
+    /* Celebration screen */
+    .celebration{
+      display:none;
+      padding:18px;
+      text-align:center;
+    }
+
+    .celebration h2{
+      margin:0;
+      font-size:22px;
+      color: var(--darkred);
+      text-transform:uppercase;
+      letter-spacing:1px;
+    }
+
+    .celebration p{
+      margin-top:10px;
+      font-size:14px;
+      color:#333;
+      line-height:1.4;
+    }
+
+    .score-box{
+      margin:16px auto;
+      background: linear-gradient(135deg, #fff, #ffecec);
+      border:2px solid var(--red);
+      border-radius:16px;
+      padding:14px;
+      width:100%;
+      max-width:360px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+
+    .score-box .big{
+      font-size:20px;
+      font-weight:900;
+      color:#111;
+    }
+
+    .restart{
+      margin-top:14px;
+      background: linear-gradient(90deg, var(--red), #ff7575);
+      color:white;
+      padding:12px 18px;
+      border-radius:16px;
+      display:inline-block;
+      cursor:pointer;
+      font-weight:bold;
+      border:none;
+      box-shadow: 0 8px 18px rgba(213,0,0,0.25);
+    }
+
+    /* Confetti */
+    .confetti{
+      position:fixed;
+      width:10px;
+      height:14px;
+      top:-30px;
+      left:50%;
+      opacity:0.9;
+      z-index:999;
+      animation: confettiFall linear forwards;
+      pointer-events:none;
+    }
+
+    @keyframes confettiFall{
+      0%{ transform: translateY(-40px) rotate(0deg); }
+      100%{ transform: translateY(110vh) rotate(720deg); }
+    }
+
+    /* Mobile friendliness */
+    @media(max-width:420px){
+      .row, .row-amount{
+        grid-template-columns:1fr;
+      }
+      .header h1{
+        font-size:17px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Maple leaves floating -->
+  <div class="leaf" style="left:8%; animation-duration: 8s;">🍁</div>
+  <div class="leaf" style="left:28%; animation-duration: 11s; font-size:22px;">🍁</div>
+  <div class="leaf" style="left:52%; animation-duration: 9s; font-size:30px;">🍁</div>
+  <div class="leaf" style="left:74%; animation-duration: 13s; font-size:26px;">🍁</div>
+  <div class="leaf" style="left:90%; animation-duration: 10s; font-size:20px;">🍁</div>
+
+  <div class="container">
+
+    <div class="header">
+      <h1>Maple Syrup Journal Entry Game</h1>
+      <div class="sub">High School Accounting Practice 🍁</div>
+    </div>
+
+    <div class="banner">
+         🍁 Welcome to Maple Syrup Shack Accounting! 🍁 
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-text">
+        <span id="qLabel">Question 1 / 10</span>
+        <span id="scoreLabel">Score: 0</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="game" id="gameArea">
+      <div class="question-card">
+        <div class="question-title" id="questionTitle">Transaction</div>
+        <div class="question-text" id="questionText"></div>
+
+        <div class="entry-form">
+
+          <div class="row">
+            <div>
+              <label>Debit Account</label>
+              <select id="debitAccount"></select>
+            </div>
+            <div>
+              <label>Credit Account</label>
+              <select id="creditAccount"></select>
+            </div>
+          </div>
+
+          <div class="row-amount">
+            <div>
+              <label>Debit Amount</label>
+              <select id="debitAmount"></select>
+            </div>
+            <div>
+              <label>Credit Amount</label>
+              <select id="creditAmount"></select>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-check" id="checkBtn">Check Entry 🍯</button>
+            <button class="btn-skip" id="skipBtn">Skip 😅</button>
+          </div>
+
+          <div class="feedback" id="feedbackBox"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="celebration" id="celebrationScreen">
+      <h2>YOU DID IT! 🍁</h2>
+      <p>The Maple Syrup Shack books are balanced, the CRA is impressed, and the beavers are celebrating.</p>
+
+      <div class="score-box">
+        <div class="big" id="finalScore"></div>
+        <div style="margin-top:8px; font-size:13px; color:#333;" id="finalComment"></div>
+      </div>
+
+      <button class="restart" onclick="restartGame()">Play Again 🇨🇦</button>
+    </div>
+
+  </div>
+
+<script>
+  // --- Possible dropdown options ---
+  const accountOptions = [
+    "Cash",
+    "Accounts Receivable",
+    "Supplies",
+    "Equipment",
+    "Accounts Payable",
+    "Owner's Capital",
+    "Owner's Withdrawals",
+    "Service Revenue",
+    "Rent Expense",
+    "Wages Expense"
+  ];
+
+  const amountOptions = [
+    "$50", "$100", "$200", "$300", "$400",
+    "$500", "$600", "$800", "$1,000", "$1,200", "$1,500", "$2,000"
+  ];
+
+  // --- 10 Maple Syrup Shack Journal Entry Questions ---
+  const questions = [
+    {
+      title: "Question 1: Rent Time!",
+      text: "You pay rent on account for Maple Syrup Shack: $300.",
+      answer: { debitAcc: "Rent Expense", creditAcc: "Accounts Payable", debitAmt: "$300", creditAmt: "$300" },
+      joke: "Landlord says: 'Pay up or I take your syrup.'"
+    },
+    {
+      title: "Question 2: Bottle Shopping",
+      text: "You buy more maple syrup bottles for $1,000 cash.",
+      answer: { debitAcc: "Supplies", creditAcc: "Cash", debitAmt: "$1,000", creditAmt: "$1,000" },
+      joke: "Your wallet just screamed in French."
+    },
+    {
+      title: "Question 3: Sweet Sale",
+      text: "You sell maple syrup for $500 cash.",
+      answer: { debitAcc: "Cash", creditAcc: "Service Revenue", debitAmt: "$500", creditAmt: "$500" },
+      joke: "Customer says: 'This syrup changed my life.'"
+    },
+    {
+      title: "Question 4: Selling on Account",
+      text: "You sell maple syrup to a customer on account for $800.",
+      answer: { debitAcc: "Accounts Receivable", creditAcc: "Service Revenue", debitAmt: "$800", creditAmt: "$800" },
+      joke: "They promised to pay... and they pinky swore."
+    },
+    {
+      title: "Question 5: Paying a Supplier",
+      text: "You pay $400 cash toward your Accounts Payable.",
+      answer: { debitAcc: "Accounts Payable", creditAcc: "Cash", debitAmt: "$400", creditAmt: "$400" },
+      joke: "Supplier says: 'I forgive you... this time.'"
+    },
+    {
+      title: "Question 6: Customer Pays Up",
+      text: "You receive $200 cash from a customer who owed you money.",
+      answer: { debitAcc: "Cash", creditAcc: "Accounts Receivable", debitAmt: "$200", creditAmt: "$200" },
+      joke: "Miracle! Someone actually paid their bill."
+    },
+    {
+      title: "Question 7: New Equipment!",
+      text: "You purchase new syrup boiling equipment for $2,000 on account.",
+      answer: { debitAcc: "Equipment", creditAcc: "Accounts Payable", debitAmt: "$2,000", creditAmt: "$2,000" },
+      joke: "This machine makes syrup AND makes you feel broke."
+    },
+    {
+      title: "Question 8: Owner Invests",
+      text: "The owner invests $1,500 cash into Maple Syrup Shack.",
+      answer: { debitAcc: "Cash", creditAcc: "Owner's Capital", debitAmt: "$1,500", creditAmt: "$1,500" },
+      joke: "Owner says: 'This is not spending... it’s INVESTING.'"
+    },
+    {
+      title: "Question 9: Paying Wages",
+      text: "You pay employee wages of $600 cash.",
+      answer: { debitAcc: "Wages Expense", creditAcc: "Cash", debitAmt: "$600", creditAmt: "$600" },
+      joke: "Employee says: 'Thanks! Now I can buy syrup too.'"
+    },
+    {
+      title: "Question 10: Owner Withdrawal",
+      text: "The owner withdraws $100 cash for personal use (probably for hockey tickets).",
+      answer: { debitAcc: "Owner's Withdrawals", creditAcc: "Cash", debitAmt: "$100", creditAmt: "$100" },
+      joke: "Owner says: 'It’s for... business research.'"
+    }
+  ];
+
+  let currentQuestionIndex = 0;
+  let score = 0;
+
+  const questionTitle = document.getElementById("questionTitle");
+  const questionText = document.getElementById("questionText");
+  const debitAccount = document.getElementById("debitAccount");
+  const creditAccount = document.getElementById("creditAccount");
+  const debitAmount = document.getElementById("debitAmount");
+  const creditAmount = document.getElementById("creditAmount");
+  const feedbackBox = document.getElementById("feedbackBox");
+  const scoreLabel = document.getElementById("scoreLabel");
+  const qLabel = document.getElementById("qLabel");
+  const progressFill = document.getElementById("progressFill");
+
+  const gameArea = document.getElementById("gameArea");
+  const celebrationScreen = document.getElementById("celebrationScreen");
+  const finalScore = document.getElementById("finalScore");
+  const finalComment = document.getElementById("finalComment");
+
+  function populateDropdown(selectElement, optionsArray){
+    selectElement.innerHTML = "";
+    const defaultOpt = document.createElement("option");
+    defaultOpt.value = "";
+    defaultOpt.textContent = "Select...";
+    selectElement.appendChild(defaultOpt);
+
+    optionsArray.forEach(opt=>{
+      const o = document.createElement("option");
+      o.value = opt;
+      o.textContent = opt;
+      selectElement.appendChild(o);
+    });
+  }
+
+  function loadQuestion(){
+    const q = questions[currentQuestionIndex];
+
+    questionTitle.textContent = q.title;
+    questionText.textContent = q.text;
+
+    qLabel.textContent = `Question ${currentQuestionIndex+1} / ${questions.length}`;
+    scoreLabel.textContent = `Score: ${score}`;
+
+    const progressPercent = ((currentQuestionIndex) / questions.length) * 100;
+    progressFill.style.width = progressPercent + "%";
+
+    feedbackBox.className = "feedback";
+    feedbackBox.style.display = "none";
+    feedbackBox.innerHTML = "";
+
+    debitAccount.value = "";
+    creditAccount.value = "";
+    debitAmount.value = "";
+    creditAmount.value = "";
+  }
+
+  function spawnSparkles(){
+    const container = document.querySelector(".question-card");
+    for(let i=0;i<14;i++){
+      const sp = document.createElement("div");
+      sp.className = "sparkle";
+      sp.style.left = (Math.random()*90) + "%";
+      sp.style.top = (Math.random()*60 + 10) + "%";
+      sp.style.animationDelay = (Math.random()*0.3) + "s";
+      container.appendChild(sp);
+      setTimeout(()=> sp.remove(), 900);
+    }
+  }
+
+  function showFeedback(isCorrect, msg, extra){
+    feedbackBox.style.display = "block";
+    feedbackBox.className = "feedback " + (isCorrect ? "good" : "bad");
+    feedbackBox.innerHTML = msg + `<div class="funny">${extra}</div>`;
+  }
+
+  function checkAnswer(){
+    const q = questions[currentQuestionIndex];
+    const userDebitAcc = debitAccount.value;
+    const userCreditAcc = creditAccount.value;
+    const userDebitAmt = debitAmount.value;
+    const userCreditAmt = creditAmount.value;
+
+    if(!userDebitAcc || !userCreditAcc || !userDebitAmt || !userCreditAmt){
+      showFeedback(false, "⚠️ Pick all dropdowns first!", "Even maple syrup needs complete entries.");
+      return;
+    }
+
+    const correct =
+      userDebitAcc === q.answer.debitAcc &&
+      userCreditAcc === q.answer.creditAcc &&
+      userDebitAmt === q.answer.debitAmt &&
+      userCreditAmt === q.answer.creditAmt;
+
+    if(correct){
+      score++;
+      scoreLabel.textContent = `Score: ${score}`;
+      spawnSparkles();
+      showFeedback(true, "✅ Correct! The books are sweeter now.", q.joke);
+
+      setTimeout(()=>{
+        nextQuestion();
+      }, 1300);
+
+    } else {
+      showFeedback(false, "❌ Incorrect Entry!", 
+        `Hint: Debit = ${q.answer.debitAcc}, Credit = ${q.answer.creditAcc} (and match amounts).`);
+    }
+  }
+
+  function nextQuestion(){
+    currentQuestionIndex++;
+
+    if(currentQuestionIndex >= questions.length){
+      endGame();
+      return;
+    }
+
+    loadQuestion();
+  }
+
+  function skipQuestion(){
+    showFeedback(false, "⏭️ Skipped!", "The syrup gods are watching... 👀");
+    setTimeout(()=>{
+      nextQuestion();
+    }, 900);
+  }
+
+  function launchConfetti(){
+    for(let i=0;i<90;i++){
+      const c = document.createElement("div");
+      c.className = "confetti";
+
+      const colors = ["#d50000", "#ffffff", "#ff9b9b", "#ffd6d6"];
+      c.style.background = colors[Math.floor(Math.random()*colors.length)];
+
+      c.style.left = (Math.random()*100) + "vw";
+      c.style.animationDuration = (Math.random()*2 + 2) + "s";
+      c.style.width = (Math.random()*8 + 6) + "px";
+      c.style.height = (Math.random()*12 + 10) + "px";
+
+      document.body.appendChild(c);
+      setTimeout(()=> c.remove(), 4500);
+    }
+  }
+
+  function endGame(){
+    progressFill.style.width = "100%";
+    gameArea.style.display = "none";
+    celebrationScreen.style.display = "block";
+
+    finalScore.textContent = `Final Score: ${score} / ${questions.length}`;
+
+    if(score === 10){
+      finalComment.textContent = "Perfect! You are officially the CEO of Maple Syrup Accounting 🍯📒";
+    } else if(score >= 7){
+      finalComment.textContent = "Great job! Your journal entries are almost as clean as fresh snow in Manitoba.";
+    } else if(score >= 4){
+      finalComment.textContent = "Not bad! But the beavers are requesting a few more practice rounds.";
+    } else {
+      finalComment.textContent = "Uh oh... the accounts are sticky. Time to practice again 😅";
+    }
+
+    launchConfetti();
+  }
+
+  function restartGame(){
+    score = 0;
+    currentQuestionIndex = 0;
+    celebrationScreen.style.display = "none";
+    gameArea.style.display = "block";
+    loadQuestion();
+  }
+
+  // Populate dropdowns
+  populateDropdown(debitAccount, accountOptions);
+  populateDropdown(creditAccount, accountOptions);
+  populateDropdown(debitAmount, amountOptions);
+  populateDropdown(creditAmount, amountOptions);
+
+  document.getElementById("checkBtn").addEventListener("click", checkAnswer);
+  document.getElementById("skipBtn").addEventListener("click", skipQuestion);
+
+  // Start game
+  loadQuestion();
+</script>
+
+</body>
+</html>
